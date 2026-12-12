@@ -1,5 +1,11 @@
 [build]
   publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/public/site-data"
+  to = "/.netlify/functions/site-data"
+  status = 200
 
 [[redirects]]
   from = "/admin"
