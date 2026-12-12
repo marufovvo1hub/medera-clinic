@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDERA Klinikasi — Admin Panel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230D5C54'/><text x='50%' y='54%' dominant-baseline='central' text-anchor='middle' fill='white' font-size='56' font-family='Georgia,serif' font-weight='bold'>M</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-badge">M</span>
+        <div>
+          <h1>MEDERA Admin</h1>
+          <p>Klinika va Telegram bot boshqaruvi</p>
+        </div>
+      </div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername">Login</label>
+          <input type="text" id="loginUsername" required placeholder="admin" value="admin" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Parol</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-primary full">Tizimga kirish</button>
+        <div id="loginError" class="error-msg"></div>
+      </form>
+      <div class="login-footer">
+        <p class="muted-note" style="margin-bottom:8px;">Standart kirish: <strong>admin</strong> / <strong>admin123</strong></p>
+        <a href="/">← Asosiy saytga qaytish</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin App View -->
+  <div id="adminApp" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-badge">M</span>
+        <div>
+          <strong>MEDERA</strong>
+          <small>Admin Panel</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="dashboard">📊 Boshqaruv paneli</button>
+        <button class="nav-btn" data-tab="appointments">📅 Qabul arizalari</button>
+        <button class="nav-btn" data-tab="services">🏥 Xizmatlar & Narxlar</button>
+        <button class="nav-btn" data-tab="beforeAfter">✨ Oldin va Keyin</button>
+        <button class="nav-btn" data-tab="faqs">❓ FAQ Savollar</button>
+        <button class="nav-btn" data-tab="botSettings">🤖 Telegram Bot & Sozlamalar</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn-outline full">🌐 Saytni ko'rish</a>
+        <button id="logoutBtn" class="btn-danger-ghost full">Chiqish</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="pageTitle">Boshqaruv paneli</h2>
+        <div class="topbar-right">
+          <div id="botBadge" class="bot-badge offline">Bot: Tekshirilmoqda...</div>
+          <span id="adminUserLabel" class="user-pill">admin</span>
+        </div>
+      </header>
+
+      <!-- TAB: Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>So'nggi kelib tushgan arizalar</h3>
+            <button class="btn-sm" onclick="switchTab('appointments')">Barchasini ko'rish →</button>
+          </div>
+          <div id="recentAppointmentsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Appointments -->
+      <section id="tab-appointments" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="apptSearch" placeholder="Ism, telefon yoki xizmat bo'yicha qidirish..." />
+            <select id="apptStatusFilter">
+              <option value="all">Barcha holatlar</option>
+              <option value="pending">⏳ Kutilmoqda</option>
+              <option value="confirmed">✅ Tasdiqlangan</option>
+              <option value="completed">🎉 Yakunlangan</option>
+              <option value="cancelled">❌ Bekor qilingan</option>
+            </select>
+            <select id="apptSourceFilter">
+              <option value="all">Barcha manbalar</option>
+              <option value="website">🌐 Veb-sayt</option>
+              <option value="telegram">🤖 Telegram Bot</option>
+            </select>
+            <button id="refreshApptsBtn" class="btn-sm">↻ Yangilash</button>
+          </div>
+          <div id="appointmentsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Services -->
+      <section id="tab-services" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Yangi xizmat qo'shish</h3>
+            <form id="addServiceForm" class="stack-form">
+              <div class="field">
+                <label>Xizmat nomi *</label>
+                <input type="text" id="svcTitle" required placeholder="Masalan: Tish implantatsiyasi" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Kategoriya *</label>
+                  <select id="svcCategory">
+                    <option value="Estetik stomatologiya">Estetik stomatologiya</option>
+                    <option value="Ortodontiya">Ortodontiya (Breket)</option>
+                    <option value="Implantatsiya">Implantatsiya</option>
+                    <option value="Diagnostika">Diagnostika</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Narxi (so'm) *</label>
+                  <input type="number" id="svcPrice" required placeholder="1500000" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Davomiyligi</label>
+                  <input type="text" id="svcDuration" value="45 daqiqa" />
+                </div>
+                <div class="field checkbox-field">
+                  <label><input type="checkbox" id="svcPopular" /> Ommabop xizmat</label>
+                </div>
+              </div>
+              <div class="field">
+                <label>Tavsif</label>
+                <textarea id="svcDesc" rows="2" placeholder="Qisqacha ma'lumot..."></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Qo'shish</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Mavjud xizmatlar ro'yxati</h3>
+            <div id="servicesList" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Before & After -->
+      <section id="tab-beforeAfter" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Yangi "Oldin va Keyin" natija qo'shish</h3>
+            <form id="addBaForm" class="stack-form">
+              <div class="field">
+                <label>Sarlavha *</label>
+                <input type="text" id="baTitle" required placeholder="Masalan: Keramik vinirlar" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Kategoriya</label>
+                  <input type="text" id="baCategory" value="Estetik stomatologiya" />
+                </div>
+                <div class="field">
+                  <label>Muddat</label>
+                  <input type="text" id="baDuration" placeholder="7 kun" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Shifokor ismi</label>
+                <input type="text" id="baDoctor" placeholder="Dr. Sardorbek Alimov" />
+              </div>
+              <div class="field">
+                <label>Oldin rasm URL *</label>
+                <input type="text" id="baBefore" required value="/images/before-veneers.jpg" />
+              </div>
+              <div class="field">
+                <label>Keyin rasm URL *</label>
+                <input type="text" id="baAfter" required value="/images/after-veneers.jpg" />
+              </div>
+              <div class="field">
+                <label>Tavsif</label>
+                <textarea id="baDesc" rows="2"></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Qo'shish</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Oldin va Keyin galereyasi</h3>
+            <div id="beforeAfterList" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FAQs -->
+      <section id="tab-faqs" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Yangi savol-javob qo'shish</h3>
+            <form id="addFaqForm" class="stack-form">
+              <div class="field">
+                <label>Savol *</label>
+                <input type="text" id="faqQuestion" required placeholder="Savol matni..." />
+              </div>
+              <div class="field">
+                <label>Javob *</label>
+                <textarea id="faqAnswer" rows="4" required placeholder="Aniq va tushunarli javob..."></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Saqlash</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>FAQ ro'yxati</h3>
+            <div id="faqsList" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Bot & Settings -->
+      <section id="tab-botSettings" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>🤖 Telegram Bot va Klinika Sozlamalari</h3>
+            <p class="muted-note">
+              Telegramda <strong>@BotFather</strong> orqali bot yarating va olgan tokeningizni shu yerga kiriting. Bot darhol avtomatik ishga tushadi!
+            </p>
+            <form id="settingsForm" class="stack-form">
+              <div class="field">
+                <label>Telegram Bot Token (@BotFather dan olingan)</label>
+                <input type="text" id="setBotToken" placeholder="Masalan: 7123456789:AAH..." />
+                <small id="tokenPreviewHint" class="muted-note"></small>
+              </div>
+              <div class="field">
+                <label>Admin Telegram Chat ID (xabarnomalar uchun)</label>
+                <input type="text" id="setAdminChatId" placeholder="Botga /myid yuborib oling" />
+              </div>
+              <hr class="sep" />
+              <div class="field">
+                <label>Klinika nomi</label>
+                <input type="text" id="setClinicName" />
+              </div>
+              <div class="field">
+                <label>Telefon raqam</label>
+                <input type="text" id="setClinicPhone" />
+              </div>
+              <div class="field">
+                <label>Manzil</label>
+                <input type="text" id="setClinicAddress" />
+              </div>
+              <div class="field">
+                <label>Ish vaqti</label>
+                <input type="text" id="setWorkingHours" />
+              </div>
+              <button type="submit" class="btn-primary">Saqlash va Botni ishga tushirish</button>
+              <div id="settingsFeedback" class="feedback-msg"></div>
+            </form>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <h3>👥 Telegram Bot Foydalanuvchilari</h3>
+              <div id="telegramUsersList" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <h3>🔐 Admin parolini o'zgartirish</h3>
+              <form id="changePasswordForm" class="stack-form">
+                <div class="field">
+                  <label>Joriy parol</label>
+                  <input type="password" id="currPwd" required />
+                </div>
+                <div class="field">
+                  <label>Yangi parol (kamida 6 belgi)</label>
+                  <input type="password" id="newPwd" required minlength="6" />
+                </div>
+                <button type="submit" class="btn-outline">Parolni yangilash</button>
+                <div id="pwdFeedback" class="feedback-msg"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
